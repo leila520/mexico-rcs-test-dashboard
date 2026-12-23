@@ -106,20 +106,32 @@ body { margin: 0; background: #f3f6fa; color: var(--foreground); }
   </div>
   <section id="rcs-dashboard-p1" data-dashboard-page="p1" aria-labelledby="rcs-mtd-p1-title">
     <h3 id="rcs-mtd-p1-title">P1｜测试组与对照组催回效果</h3>
-    <p class="text-small">测试整体由明亮、Voices、Telesign合并；可勾选一个或多个测试组，同图查看各自催回率与相对对照组的Gap。</p>
+    <p class="text-small">测试整体由明亮、Voices、Telesign合并；可勾选一个或多个测试组。D1、D3 催回率和各自 Gap 分开显示。</p>
     <section aria-labelledby="rcs-mtd-d1-title">
       <h4 id="rcs-mtd-d1-title">D1 MTD 催回率</h4>
       <p id="rcs-mtd-d1-summary" aria-live="polite"></p>
       <p class="text-small" id="rcs-mtd-d1-legend" aria-live="polite" style="display:flex;gap:14px;flex-wrap:wrap"></p>
-      <svg id="rcs-mtd-d1-chart" role="img" aria-label="所选测试组和对照组 D1 MTD 催回率及百分点差曲线" style="width:100%;height:320px"></svg>
+      <svg id="rcs-mtd-d1-chart" role="img" aria-label="所选测试组和对照组 D1 MTD 催回率曲线" style="width:100%;height:320px"></svg>
+    </section>
+    <section aria-labelledby="rcs-mtd-d1-gap-title">
+      <h4 id="rcs-mtd-d1-gap-title">D1 MTD Gap（百分点）</h4>
+      <p id="rcs-mtd-d1-gap-summary" aria-live="polite"></p>
+      <p class="text-small" id="rcs-mtd-d1-gap-legend" aria-live="polite" style="display:flex;gap:14px;flex-wrap:wrap"></p>
+      <svg id="rcs-mtd-d1-gap-chart" role="img" aria-label="所选测试组相对对照组的 D1 MTD Gap 曲线，单位百分点" style="width:100%;height:320px"></svg>
     </section>
     <section aria-labelledby="rcs-mtd-d3-title">
       <h4 id="rcs-mtd-d3-title">D3 MTD 催回率</h4>
       <p id="rcs-mtd-d3-summary" aria-live="polite"></p>
       <p class="text-small" id="rcs-mtd-d3-legend" aria-live="polite" style="display:flex;gap:14px;flex-wrap:wrap"></p>
-      <svg id="rcs-mtd-d3-chart" role="img" aria-label="所选测试组和对照组成熟 D3 MTD 催回率及百分点差曲线" style="width:100%;height:320px"></svg>
+      <svg id="rcs-mtd-d3-chart" role="img" aria-label="所选测试组和对照组成熟 D3 MTD 催回率曲线" style="width:100%;height:320px"></svg>
     </section>
-    <p class="text-small">每张图的催回率与 Gap 共用主坐标轴；Gap = 所选测试组 − 对照组。D3 只纳入显示日期前已满 3 天的分案。</p>
+    <section aria-labelledby="rcs-mtd-d3-gap-title">
+      <h4 id="rcs-mtd-d3-gap-title">D3 MTD Gap（百分点）</h4>
+      <p id="rcs-mtd-d3-gap-summary" aria-live="polite"></p>
+      <p class="text-small" id="rcs-mtd-d3-gap-legend" aria-live="polite" style="display:flex;gap:14px;flex-wrap:wrap"></p>
+      <svg id="rcs-mtd-d3-gap-chart" role="img" aria-label="所选测试组相对对照组的成熟 D3 MTD Gap 曲线，单位百分点" style="width:100%;height:320px"></svg>
+    </section>
+    <p class="text-small">Gap = 所选测试组催回率 − 对照组催回率，单独使用百分点坐标轴；D3 只纳入显示日期前已满 3 天的分案。</p>
   </section>
   <section id="rcs-dashboard-p2" data-dashboard-page="p2" aria-labelledby="rcs-mtd-p2-title" hidden>
     <h3 id="rcs-mtd-p2-title">P2｜供应商效果（分案口径）</h3>
@@ -170,8 +182,8 @@ const p3Body = document.getElementById("rcs-p3-body");
 const ns = "http://www.w3.org/2000/svg";
 const fallbackRange = {start:"2026-11-21",end:"2026-12-21"};
 const charts = [
-  {svg:document.getElementById("rcs-mtd-d1-chart"),summary:document.getElementById("rcs-mtd-d1-summary"),legend:document.getElementById("rcs-mtd-d1-legend"),metric:"D1",rateKey:"d1"},
-  {svg:document.getElementById("rcs-mtd-d3-chart"),summary:document.getElementById("rcs-mtd-d3-summary"),legend:document.getElementById("rcs-mtd-d3-legend"),metric:"D3",rateKey:"d3"}
+  {svg:document.getElementById("rcs-mtd-d1-chart"),summary:document.getElementById("rcs-mtd-d1-summary"),legend:document.getElementById("rcs-mtd-d1-legend"),gapSvg:document.getElementById("rcs-mtd-d1-gap-chart"),gapSummary:document.getElementById("rcs-mtd-d1-gap-summary"),gapLegend:document.getElementById("rcs-mtd-d1-gap-legend"),metric:"D1",rateKey:"d1"},
+  {svg:document.getElementById("rcs-mtd-d3-chart"),summary:document.getElementById("rcs-mtd-d3-summary"),legend:document.getElementById("rcs-mtd-d3-legend"),gapSvg:document.getElementById("rcs-mtd-d3-gap-chart"),gapSummary:document.getElementById("rcs-mtd-d3-gap-summary"),gapLegend:document.getElementById("rcs-mtd-d3-gap-legend"),metric:"D3",rateKey:"d3"}
 ];
 const supplierColors=["var(--viz-series-1)","var(--viz-series-3, #178b8a)","var(--viz-series-4, #7a58a6)","var(--viz-series-5, #bc6b32)"];
 function selectedTestSuppliers(){return supplierChoices.filter(function(input){return input.checked;}).map(function(input){return input.value;});}
@@ -191,8 +203,9 @@ function fmt(value,unit,showSign) {
   if (value===null || value===undefined) return "尚未成熟";
   return (showSign && value>0?"+":"")+value.toFixed(2)+unit;
 }
-function drawLegend(config,selectedSuppliers) {
-  config.legend.replaceChildren();
+function drawLegend(config,selectedSuppliers,kind) {
+  const legend=kind==="gap" ? config.gapLegend : config.legend;
+  legend.replaceChildren();
   function addItem(label,color,dashed) {
     const item=document.createElement("span");
     item.style.display="inline-flex";
@@ -207,81 +220,53 @@ function drawLegend(config,selectedSuppliers) {
     const textNode=document.createElement("span");
     textNode.textContent=label;
     item.appendChild(textNode);
-    config.legend.appendChild(item);
+    legend.appendChild(item);
   }
-  selectedSuppliers.forEach(function(supplier,index){addItem(supplier+" "+config.metric,supplierColors[index],false);});
-  addItem("对照组 "+config.metric,"var(--viz-series-2)",false);
-  selectedSuppliers.forEach(function(supplier,index){addItem(supplier+" Gap",supplierColors[index],true);});
+  selectedSuppliers.forEach(function(supplier,index){addItem(supplier+(kind==="gap"?" Gap":" "+config.metric),supplierColors[index],false);});
+  if(kind!=="gap") addItem("对照组 "+config.metric,"var(--viz-series-2)",false);
 }
-function drawChart(config) {
-  const svg=config.svg;
-  const selected=range.value || fallbackRange;
-  const selectedSuppliers=selectedTestSuppliers();
-  const visible=rows.filter(function(row){return selected.start<=row.day && row.day<=selected.end;});
+function chartFrame(svg,metric,axisLabel,ticks,axisMin,axisMax) {
   const width=Math.max(320,Math.round(svg.getBoundingClientRect().width || 736));
   const height=320;
   svg.setAttribute("viewBox","0 0 "+width+" "+height);
   svg.replaceChildren();
-  drawLegend(config,selectedSuppliers);
-  if (!visible.length) {
-    config.summary.textContent="所选日期范围没有可用分案数据。";
-    return;
-  }
-  const latest=visible[visible.length-1];
-  const latestControl=latest["对照组"] ? latest["对照组"][config.rateKey] : null;
-  const latestItems=selectedSuppliers.map(function(supplier){
-    const test=latest[supplier] ? latest[supplier][config.rateKey] : null;
-    const gap=test===null || test===undefined || latestControl===null || latestControl===undefined ? null : test-latestControl;
-    return supplier+" "+fmt(test,"%",false)+" / Gap "+fmt(gap," 个百分点",true);
-  });
-  const selectedLabel=selectedSuppliers.length ? latestItems.join("；") : "未选择测试供应商";
-  config.summary.textContent="显示 "+selected.start+" 至 "+selected.end+"；最新点 "+latest.day+"："+selectedLabel+"；对照组 "+fmt(latestControl,"%",false)+"。";
-  const margin={left:52,right:54,top:32,bottom:42};
+  const margin={left:58,right:24,top:32,bottom:42};
   const x0=margin.left,x1=width-margin.right,y0=margin.top,y1=height-margin.bottom;
-  const axisMin=-2,axisMax=65;
-  const firstTime=Date.parse(visible[0].day+"T12:00:00Z");
-  const lastTime=Date.parse(visible[visible.length-1].day+"T12:00:00Z");
-  function xPos(row) {
+  function xPos(row,firstTime,lastTime) {
     return firstTime===lastTime ? (x0+x1)/2 : x0+(Date.parse(row.day+"T12:00:00Z")-firstTime)/(lastTime-firstTime)*(x1-x0);
   }
-  function yPos(v){return y1-(v-axisMin)/(axisMax-axisMin)*(y1-y0);}
-  [-2,0,10,20,30,40,50,60].forEach(function(v){
+  function yPos(value){return y1-(value-axisMin)/(axisMax-axisMin)*(y1-y0);}
+  ticks.forEach(function(v){
     const y=yPos(v);
     node(svg,"line",{x1:x0,y1:y,x2:x1,y2:y,stroke:"var(--border)","stroke-width":"1"});
-    text(svg,x0-8,y+4,v.toFixed(0),{"text-anchor":"end",fill:v===0?"var(--foreground)":"var(--muted-foreground)"});
+    const label=axisLabel==="百分点" && v>0?"+"+v.toFixed(1):v.toFixed(axisLabel==="百分点"?1:0);
+    text(svg,x0-8,y+4,label,{"text-anchor":"end",fill:v===0?"var(--foreground)":"var(--muted-foreground)"});
   });
   node(svg,"line",{x1:x0,y1:y1,x2:x1,y2:y1,stroke:"var(--border)","stroke-width":"1"});
   node(svg,"line",{x1:x0,y1:y0,x2:x0,y2:y1,stroke:"var(--border)","stroke-width":"1"});
-  node(svg,"line",{x1:x0,y1:yPos(0),x2:x1,y2:yPos(0),stroke:"var(--orange)","stroke-width":"1","stroke-dasharray":"3 4",opacity:"0.55"});
-  text(svg,x0,y0-12,config.metric+" 催回率（%）/ Gap（百分点）· 共用主轴",{fill:"var(--foreground)","font-size":"12"});
+  if(axisLabel==="百分点") node(svg,"line",{x1:x0,y1:yPos(0),x2:x1,y2:yPos(0),stroke:"var(--orange)","stroke-width":"1.5","stroke-dasharray":"3 4",opacity:"0.7"});
+  text(svg,x0,y0-12,metric+" "+axisLabel,{fill:"var(--foreground)","font-size":"12"});
+  return {x0:x0,x1:x1,y0:y0,y1:y1,xPos:xPos,yPos:yPos,width:width,height:height};
+}
+function drawXAxis(svg,visible,frame) {
+  const firstTime=Date.parse(visible[0].day+"T12:00:00Z");
+  const lastTime=Date.parse(visible[visible.length-1].day+"T12:00:00Z");
   const tickStep=visible.length>14?4:(visible.length>7?2:1);
   visible.forEach(function(row,index){
-    if (index%tickStep!==0 && index!==visible.length-1) return;
-    const x=xPos(row);
-    node(svg,"line",{x1:x,y1:y1,x2:x,y2:y1+4,stroke:"var(--muted-foreground)","stroke-width":"1"});
-    text(svg,x,y1+20,row.day.slice(5).replace("-","/"),{"text-anchor":"middle"});
+    if(index%tickStep!==0 && index!==visible.length-1) return;
+    const x=frame.xPos(row,firstTime,lastTime);
+    node(svg,"line",{x1:x,y1:frame.y1,x2:x,y2:frame.y1+4,stroke:"var(--muted-foreground)","stroke-width":"1"});
+    text(svg,x,frame.y1+20,row.day.slice(5).replace("-","/"),{"text-anchor":"middle"});
   });
-  const series=[];
-  selectedSuppliers.forEach(function(supplier,index){
-    series.push({key:"test:"+supplier,type:"test",supplier:supplier,name:supplier+" "+config.metric,axis:"rate",color:supplierColors[index],dash:""});
-  });
-  series.push({key:"control",type:"control",name:"对照组 "+config.metric,axis:"rate",color:"var(--viz-series-2)",dash:""});
-  selectedSuppliers.forEach(function(supplier,index){
-    series.push({key:"gap:"+supplier,type:"gap",supplier:supplier,name:supplier+" Gap",axis:"gap",color:supplierColors[index],dash:"6 4"});
-  });
-  function valueFor(row,s) {
-    const test=row[s.supplier] ? row[s.supplier][config.rateKey] : null;
-    const control=row["对照组"] ? row["对照组"][config.rateKey] : null;
-    if(s.type==="test") return test;
-    if(s.type==="control") return control;
-    if(test===null || test===undefined || control===null || control===undefined) return null;
-    return test-control;
-  }
+}
+function drawSeries(svg,visible,series,config,frame) {
+  const firstTime=Date.parse(visible[0].day+"T12:00:00Z");
+  const lastTime=Date.parse(visible[visible.length-1].day+"T12:00:00Z");
   series.forEach(function(s){
     const segments=[];
     let current=[];
     visible.forEach(function(row){
-      const value=valueFor(row,s);
+      const value=s.value(row);
       if(value===null || value===undefined){
         if(current.length) segments.push(current);
         current=[];
@@ -291,24 +276,67 @@ function drawChart(config) {
     });
     if(current.length) segments.push(current);
     const points=[].concat.apply([],segments);
-    if (!points.length) return;
+    if(!points.length) return;
     const path=segments.map(function(segment){
-      return segment.map(function(point,index){
-        return (index===0?"M":"L")+xPos(point.row).toFixed(2)+" "+yPos(point.value).toFixed(2);
-      }).join(" ");
+      return segment.map(function(point,index){return (index===0?"M":"L")+frame.xPos(point.row,firstTime,lastTime).toFixed(2)+" "+frame.yPos(point.value).toFixed(2);}).join(" ");
     }).join(" ");
-    node(svg,"path",{d:path,fill:"none",stroke:s.color,"stroke-width":s.axis==="gap"?"2.4":"2.1","stroke-dasharray":s.dash,"stroke-linecap":"round","stroke-linejoin":"round"});
+    node(svg,"path",{d:path,fill:"none",stroke:s.color,"stroke-width":"2.2","stroke-dasharray":s.dash || "","stroke-linecap":"round","stroke-linejoin":"round"});
     points.forEach(function(point){
-      const row=point.row;
-      const value=point.value;
-      const y=yPos(value);
-      const unit=s.axis==="rate"?"%":" 个百分点";
-      const shown=(s.axis==="gap" && value>0?"+":"")+value.toFixed(2);
-      const circle=node(svg,"circle",{cx:xPos(row),cy:y,r:"3.5",fill:s.color,stroke:"var(--background)","stroke-width":"1.5","aria-label":row.day+" "+s.name+" "+shown+unit});
+      const x=frame.xPos(point.row,firstTime,lastTime),y=frame.yPos(point.value);
+      const unit=s.kind==="gap"?" 个百分点":"%";
+      const shown=(s.kind==="gap" && point.value>0?"+":"")+point.value.toFixed(2);
+      const circle=node(svg,"circle",{cx:x,cy:y,r:"3.2",fill:s.color,stroke:"var(--background)","stroke-width":"1.4","aria-label":point.row.day+" "+s.name+" "+shown+unit});
       const title=node(svg,"title",{},circle);
-      title.textContent=row.day+" · "+s.name+"："+shown+unit;
+      title.textContent=point.row.day+" · "+s.name+"："+shown+unit;
     });
   });
+}
+function drawChart(config) {
+  const selected=range.value || fallbackRange;
+  const selectedSuppliers=selectedTestSuppliers();
+  const visible=rows.filter(function(row){return selected.start<=row.day && row.day<=selected.end;});
+  drawLegend(config,selectedSuppliers,"rate");
+  if(!visible.length) {config.summary.textContent="所选日期范围没有可用分案数据。";config.svg.replaceChildren();return;}
+  const latest=visible[visible.length-1];
+  const latestControl=latest["对照组"] ? latest["对照组"][config.rateKey] : null;
+  const latestItems=selectedSuppliers.map(function(supplier){
+    const test=latest[supplier] ? latest[supplier][config.rateKey] : null;
+    return supplier+" "+fmt(test,"%",false);
+  });
+  config.summary.textContent="显示 "+selected.start+" 至 "+selected.end+"；最新点 "+latest.day+"："+(latestItems.length?latestItems.join("；"):"未选择测试供应商")+"；对照组 "+fmt(latestControl,"%",false)+"。";
+  const frame=chartFrame(config.svg,config.metric+" MTD 催回率","%",[0,10,20,30,40,50,60],0,65);
+  drawXAxis(config.svg,visible,frame);
+  const series=selectedSuppliers.map(function(supplier,index){
+    return {name:supplier+" "+config.metric,color:supplierColors[index],kind:"rate",value:function(row){return row[supplier] ? row[supplier][config.rateKey] : null;}};
+  });
+  series.push({name:"对照组 "+config.metric,color:"var(--viz-series-2)",kind:"rate",value:function(row){return row["对照组"] ? row["对照组"][config.rateKey] : null;}});
+  drawSeries(config.svg,visible,series,config,frame);
+}
+function drawGapChart(config) {
+  const selected=range.value || fallbackRange;
+  const selectedSuppliers=selectedTestSuppliers();
+  const visible=rows.filter(function(row){return selected.start<=row.day && row.day<=selected.end;});
+  drawLegend(config,selectedSuppliers,"gap");
+  if(!visible.length) {config.gapSummary.textContent="所选日期范围没有可用分案数据。";config.gapSvg.replaceChildren();return;}
+  function gapFor(row,supplier) {
+    const test=row[supplier] ? row[supplier][config.rateKey] : null;
+    const control=row["对照组"] ? row["对照组"][config.rateKey] : null;
+    return test===null || test===undefined || control===null || control===undefined ? null : test-control;
+  }
+  const latest=visible[visible.length-1];
+  const latestItems=selectedSuppliers.map(function(supplier){return supplier+" "+fmt(gapFor(latest,supplier)," 个百分点",true);});
+  config.gapSummary.textContent="显示 "+selected.start+" 至 "+selected.end+"；最新点 "+latest.day+"："+(latestItems.length?latestItems.join("；"):"未选择测试供应商")+"。Gap = 测试组催回率 − 对照组催回率。";
+  const values=[];
+  visible.forEach(function(row){selectedSuppliers.forEach(function(supplier){const value=gapFor(row,supplier);if(value!==null) values.push(Math.abs(value));});});
+  const maxAbs=values.length?Math.max.apply(null,values):0;
+  const bound=Math.max(0.5,Math.ceil(maxAbs*2)/2);
+  const ticks=[-bound,-bound/2,0,bound/2,bound];
+  const frame=chartFrame(config.gapSvg,config.metric+" Gap","百分点",ticks,-bound,bound);
+  drawXAxis(config.gapSvg,visible,frame);
+  const series=selectedSuppliers.map(function(supplier,index){
+    return {name:supplier+" Gap",color:supplierColors[index],kind:"gap",value:function(row){return gapFor(row,supplier);}};
+  });
+  drawSeries(config.gapSvg,visible,series,config,frame);
 }
 function percent(numerator,denominator) {
   return denominator>0 ? numerator/denominator*100 : null;
@@ -409,7 +437,7 @@ function drawSupplierTables() {
     });
   });
 }
-function drawAll(){charts.forEach(drawChart);drawSupplierTables();}
+function drawAll(){charts.forEach(function(config){drawChart(config);drawGapChart(config);});drawSupplierTables();}
 function syncDateRange(changed) {
   if (rangeStart.value > rangeEnd.value) {
     if (changed === rangeStart) rangeEnd.value = rangeStart.value;
@@ -419,7 +447,7 @@ function syncDateRange(changed) {
 }
 rangeStart.addEventListener("change",function(){syncDateRange(rangeStart);});
 rangeEnd.addEventListener("change",function(){syncDateRange(rangeEnd);});
-supplierChoices.forEach(function(input){input.addEventListener("change",function(){charts.forEach(drawChart);});});
+supplierChoices.forEach(function(input){input.addEventListener("change",function(){charts.forEach(function(config){drawChart(config);drawGapChart(config);});});});
 groupingSelect.addEventListener("change",drawSupplierTables);
 document.querySelectorAll("[data-page-button]").forEach(function(button){
   button.addEventListener("click",function(){
@@ -427,12 +455,12 @@ document.querySelectorAll("[data-page-button]").forEach(function(button){
     document.querySelectorAll("[data-page-button]").forEach(function(other){other.setAttribute("aria-pressed",String(other===button));});
     document.querySelectorAll("[data-dashboard-page]").forEach(function(panel){panel.hidden=panel.getAttribute("data-dashboard-page")!==page;});
     document.querySelectorAll("[data-page-button]").forEach(function(other){other.classList.toggle("active",other===button);});
-    if(page==="p1") charts.forEach(drawChart);
+    if(page==="p1") charts.forEach(function(config){drawChart(config);drawGapChart(config);});
   });
 });
 document.querySelector("[data-page-button=\"p1\"]").classList.add("active");
 drawAll();
-charts.forEach(function(config){new ResizeObserver(drawAll).observe(config.svg);});
+charts.forEach(function(config){const observer=new ResizeObserver(drawAll);observer.observe(config.svg);observer.observe(config.gapSvg);});
 </script>
 </body>
 </html>
